@@ -14,7 +14,7 @@ O ramo `saindoja` parte da etiqueta `1.5.5` e muda só isto:
 
 ## O que o programa faz de diferente
 
-- **Só recebe acesso.** Não controla outros computadores.
+- **Só recebe acesso**, menos quando é aberto com `--connect <número>`: é assim que o aplicativo do Saindo Já abre, no computador do atendente, a tela do cliente que permitiu o acesso. Esse processo só sai, não recebe.
 - **Fala só com o servidor do Saindo Já**, com a chave pública dele. Quem tem o programa não troca o servidor.
 - **Todo acesso é aprovado por um clique** de quem está na frente do computador. Não existe senha.
 - **Sem configurações, sem conta, sem catálogo de endereços e sem instalação.**
@@ -28,4 +28,4 @@ Ele não é entregue sozinho. Vai dentro do aplicativo de computador do Saindo J
 
 ## Ainda não está pronto para clientes
 
-O ícone ainda é o do RustDesk, e os arquivos não têm assinatura digital.
+Os arquivos não têm assinatura digital. O ícone é o do Saindo Já.

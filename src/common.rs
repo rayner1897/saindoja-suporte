@@ -2518,12 +2518,20 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 #[allow(unreachable_code)]
 pub fn load_custom_client() {
     // Saindo Ja Suporte: this program's settings are fixed at build time, in saindoja.json:
-    // incoming only, the Saindo Ja server and key, and every session approved by a click.
+    // incoming only (see below for the attendant's side), the Saindo Ja server and key, and every session approved by a click.
     // custom.txt is not read, so whoever has this program cannot point it elsewhere.
     match serde_json::from_str::<std::collections::HashMap<String, serde_json::Value>>(
         include_str!("../saindoja.json"),
     ) {
-        Ok(data) => apply_custom_client(data),
+        Ok(mut data) => {
+            // The support attendant's side: the Saindo Ja app opens this same program with
+            // `--connect <number>` to see a customer's screen. Only that process may connect out,
+            // and it cannot receive. The customer still approves with a click on their own screen.
+            if std::env::args().any(|a| a == "--connect") {
+                data.insert("conn-type".to_owned(), "outgoing".into());
+            }
+            apply_custom_client(data)
+        }
         Err(e) => log::error!("saindoja.json: {}", e),
     }
     return;

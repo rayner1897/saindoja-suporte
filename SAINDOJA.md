@@ -19,10 +19,13 @@ O ramo `saindoja` parte da etiqueta `1.5.5` e muda só isto:
 - **Todo acesso é aprovado por um clique** de quem está na frente do computador. Não existe senha.
 - **Sem configurações, sem conta, sem catálogo de endereços e sem instalação.**
 
+- **Nome próprio** (`SaindoJaSuporte`): guarda as suas configurações separado de um RustDesk que já exista no computador.
+- **Sem descoberta na rede local e sem túnel de portas.** Uma sessão parada por 20 minutos cai sozinha.
+
+## Como ele é usado
+
+Ele não é entregue sozinho. Vai dentro do aplicativo de computador do Saindo Já, que o liga sem janela só depois que a pessoa da loja permite o suporte, e o desliga no fim. `saindoja-prova.yml` abre o programa compilado num Windows limpo para conferir que ele liga sem janela e se registra no servidor.
+
 ## Ainda não está pronto para clientes
 
-O nome e o ícone ainda são os do RustDesk. Antes de entregar a qualquer cliente, o programa ganha nome e ícone próprios. Até lá, serve só para teste interno.
-
-## Compilar
-
-Em Actions, rodar **Saindo Já Suporte (Windows)**. O resultado sai como artefato da execução: a pasta do programa e o executável único.
+O ícone ainda é o do RustDesk, e os arquivos não têm assinatura digital.

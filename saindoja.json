@@ -1,4 +1,5 @@
 {
+  "app-name": "SaindoJaSuporte",
   "conn-type": "incoming",
   "disable-settings": "Y",
   "disable-ab": "Y",
@@ -8,6 +9,10 @@
     "custom-rendezvous-server": "77.114.78.121",
     "relay-server": "77.114.78.121",
     "key": "ik8NpDh3BD53malSPjKPpHf9ZJyJgXPc+3QgY5hJyNU=",
-    "approve-mode": "click"
+    "approve-mode": "click",
+    "enable-lan-discovery": "N",
+    "enable-tunnel": "N",
+    "allow-auto-disconnect": "Y",
+    "auto-disconnect-timeout": "20"
   }
 }

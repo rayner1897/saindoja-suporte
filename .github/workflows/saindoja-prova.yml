@@ -13,6 +13,9 @@ on:
       segundos:
         description: Quanto tempo o programa fica ligado
         default: "60"
+      nome:
+        description: Nome do programa (pasta de configuracao)
+        default: SaindoJaSuporte
 permissions:
   contents: read
 jobs:
@@ -32,7 +35,7 @@ jobs:
         run: |
           $exe = (Resolve-Path s\rustdesk.exe).Path
           $id = (& $exe --get-id | Out-String).Trim(); "numero pelo programa: [$id]"
-          $c = Join-Path $env:APPDATA 'RustDesk\config'
+          $c = Join-Path $env:APPDATA '${{ inputs.nome }}\config'
           if (Test-Path $c) { Get-ChildItem $c | Select-Object Name, Length | Format-Table; Get-ChildItem $c -Filter *.toml | ForEach-Object { "== $($_.Name)"; Get-Content $_.FullName | Where-Object { $_ -match '^(id|key_confirmed|\[|custom|relay|rendezvous)' } } } else { 'sem pasta de configuracao ainda' }
       - name: Liga sem janela
         shell: pwsh
@@ -44,6 +47,6 @@ jobs:
           Get-Process rustdesk -ErrorAction SilentlyContinue | Select-Object Id, StartTime, Path | Format-Table -AutoSize
           Get-CimInstance Win32_Process -Filter "Name='rustdesk.exe'" | Select-Object ProcessId, CommandLine | Format-List
           $id = (& $exe --get-id | Out-String).Trim(); "numero com o programa ligado: [$id]"
-          $l = Join-Path $env:APPDATA 'RustDesk\log'
+          $l = Join-Path $env:APPDATA '${{ inputs.nome }}\log'
           if (Test-Path $l) { Get-ChildItem $l -Recurse -File | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 60 } } else { 'sem registro' }
           Get-Process rustdesk -ErrorAction SilentlyContinue | Stop-Process -Force

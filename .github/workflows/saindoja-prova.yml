@@ -1,0 +1,49 @@
+name: Saindo Ja Suporte - prova em Windows
+# Abre o programa compilado num Windows limpo, sem janela, e mostra o numero da maquina e o registro dele.
+# Quem confere se a maquina apareceu no servidor e quem disparou a prova.
+on:
+  workflow_dispatch:
+    inputs:
+      pacote:
+        description: Endereco do zip com a pasta do programa
+        default: https://github.com/rayner1897/saindoja-suporte/releases/download/teste-1/saindoja-suporte-teste-1-pasta.zip
+      soma:
+        description: SHA-256 esperado do zip
+        default: 6f38b6c083d1260a5d5fe45971b1cc5e1135178466850967f600b0d1163e7dc6
+      segundos:
+        description: Quanto tempo o programa fica ligado
+        default: "60"
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Baixa e confere
+        shell: pwsh
+        run: |
+          Invoke-WebRequest '${{ inputs.pacote }}' -OutFile s.zip
+          $h = (Get-FileHash s.zip -Algorithm SHA256).Hash.ToLower(); "soma: $h"
+          if ($h -ne '${{ inputs.soma }}') { throw 'A soma nao confere' }
+          Expand-Archive s.zip -DestinationPath s
+      - name: Numero da maquina
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path s\rustdesk.exe).Path
+          $id = (& $exe --get-id | Out-String).Trim(); "numero pelo programa: [$id]"
+          $c = Join-Path $env:APPDATA 'RustDesk\config'
+          if (Test-Path $c) { Get-ChildItem $c | Select-Object Name, Length | Format-Table; Get-ChildItem $c -Filter *.toml | ForEach-Object { "== $($_.Name)"; Get-Content $_.FullName | Where-Object { $_ -match '^(id|key_confirmed|\[|custom|relay|rendezvous)' } } } else { 'sem pasta de configuracao ainda' }
+      - name: Liga sem janela
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path s\rustdesk.exe).Path
+          $p = Start-Process $exe -ArgumentList '--server' -PassThru
+          Start-Sleep ${{ inputs.segundos }}
+          "ainda ligado: $(-not $p.HasExited)"
+          Get-Process rustdesk -ErrorAction SilentlyContinue | Select-Object Id, StartTime, Path | Format-Table -AutoSize
+          Get-CimInstance Win32_Process -Filter "Name='rustdesk.exe'" | Select-Object ProcessId, CommandLine | Format-List
+          $id = (& $exe --get-id | Out-String).Trim(); "numero com o programa ligado: [$id]"
+          $l = Join-Path $env:APPDATA 'RustDesk\log'
+          if (Test-Path $l) { Get-ChildItem $l -Recurse -File | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 60 } } else { 'sem registro' }
+          Get-Process rustdesk -ErrorAction SilentlyContinue | Stop-Process -Force

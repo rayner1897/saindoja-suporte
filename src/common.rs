@@ -2515,7 +2515,18 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+#[allow(unreachable_code)]
 pub fn load_custom_client() {
+    // Saindo Ja Suporte: this program's settings are fixed at build time, in saindoja.json:
+    // incoming only, the Saindo Ja server and key, and every session approved by a click.
+    // custom.txt is not read, so whoever has this program cannot point it elsewhere.
+    match serde_json::from_str::<std::collections::HashMap<String, serde_json::Value>>(
+        include_str!("../saindoja.json"),
+    ) {
+        Ok(data) => apply_custom_client(data),
+        Err(e) => log::error!("saindoja.json: {}", e),
+    }
+    return;
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
@@ -2627,13 +2638,18 @@ pub fn read_custom_client(config: &str) {
         log::error!("Failed to dec custom client config");
         return;
     };
-    let Ok(mut data) =
+    let Ok(data) =
         serde_json::from_slice::<std::collections::HashMap<String, serde_json::Value>>(&data)
     else {
         log::error!("Failed to parse custom client config");
         return;
     };
+    apply_custom_client(data);
+}
 
+// Saindo Ja Suporte: the settings of a custom client, already parsed. Split out of
+// read_custom_client so that the fixed settings in saindoja.json go through the same code.
+fn apply_custom_client(mut data: std::collections::HashMap<String, serde_json::Value>) {
     if let Some(app_name) = data.remove("app-name") {
         if let Some(app_name) = app_name.as_str() {
             *config::APP_NAME.write().unwrap() = app_name.to_owned();

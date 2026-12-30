@@ -1,0 +1,13 @@
+{
+  "conn-type": "incoming",
+  "disable-settings": "Y",
+  "disable-ab": "Y",
+  "disable-account": "Y",
+  "disable-installation": "Y",
+  "override-settings": {
+    "custom-rendezvous-server": "77.114.78.121",
+    "relay-server": "77.114.78.121",
+    "key": "ik8NpDh3BD53malSPjKPpHf9ZJyJgXPc+3QgY5hJyNU=",
+    "approve-mode": "click"
+  }
+}

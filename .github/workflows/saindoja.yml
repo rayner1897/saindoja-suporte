@@ -1,0 +1,17 @@
+# Compila o Saindo Ja Suporte para Windows nos computadores do GitHub. Roda so quando alguem pede.
+# O resultado fica como artefato da execucao: nao publica release.
+name: Saindo Ja Suporte (Windows)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: saindoja-suporte
+  cancel-in-progress: true
+jobs:
+  compila:
+    uses: ./.github/workflows/saindoja-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: true
+      upload-tag: "saindoja"
